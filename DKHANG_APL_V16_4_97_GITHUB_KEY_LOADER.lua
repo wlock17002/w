@@ -152,6 +152,8 @@ local function start()
             if type(encrypted)~="string" or #encrypted<100000 then error("Cannot download payload from GitHub") end
             local packed=decode64(encrypted)
             local source=unlzw(xorCipher(packed,seeds))
+            -- Branding-only adjustment; keep the original APL code and all features unchanged.
+            source=source:gsub('SCRIPT BY WEN_WENRBL','dkhangggggggggggggggg')
             if #source<1000000 or not source:find("APL V16.4.97",1,true) or not source:find("installLocalPlayerPreviewV70()",1,true) then error("Invalid source payload") end
             local fn,compileErr=loadstring(source)
             if type(fn)~="function" then error(tostring(compileErr or "Cannot compile APL source")) end
