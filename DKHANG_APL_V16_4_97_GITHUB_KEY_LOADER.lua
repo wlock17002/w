@@ -1,7 +1,9 @@
 -- DKHANG Anime Pixel V16.4.97 | GITHUB-ONLY LICENSE | 3 keys | NO CLOUDFLARE
--- Client-only key check. No online revocation / true 1-key-per-device binding is possible.
+-- Manual one-device registration via public GitHub device-code allowlist.
+-- Client-side enforcement is best effort, NOT tamper-proof. Never send/store raw HWID.
 -- Payload is encrypted on GitHub, but valid customers can extract running client code.
 local Players = game:GetService("Players")
+local HttpService = game:GetService("HttpService")
 local lp=Players.LocalPlayer
 if not lp then warn("[DKHANG] Run in Roblox client");return end
 local pg=lp:WaitForChild("PlayerGui")
@@ -10,6 +12,7 @@ local prior=pg:FindFirstChild(NAME)
 if prior then prior:Destroy() end
 local PAYLOAD_URL="https://raw.githubusercontent.com/wlock17002/w/main/DKHANG_APL_V16_4_97_ENCRYPTED_PAYLOAD.txt"
 local KEY_FILE="DKHANG_APL_V16_4_97_GITHUB_KEY.txt"
+local DEVICE_BINDINGS_URL="https://raw.githubusercontent.com/wlock17002/w/main/DKHANG_APL_V16_4_97_DEVICE_BINDINGS.json"
 local bit=bit32
 local bx,ls,rs=bit.bxor,bit.lshift,bit.rshift
 local function fnv32(s)
@@ -30,16 +33,54 @@ local keys={
 local function checkKey(key)
     key=tostring(key or ""):upper():gsub("%s+","")
     local a,b=fnv32("CHECK-0:"..key),fnv32("CHECK-1:"..key)
-    for _,r in ipairs(keys) do
+    for i,r in ipairs(keys) do
         if r.check[1]==a and r.check[2]==b then
             local seeds={}
             for i,salt in ipairs({"ALPHA-1:","BRAVO-2:","CHARLIE-3:","DELTA-4:"}) do
                 seeds[i]=bx(r.wrap[i],fnv32(salt..key))
             end
-            return true,seeds,key
+            return true,seeds,key,i
         end
     end
     return false,nil,key
+end
+-- Potassium's gethwid() is executor-specific; never fall back to Roblox UserId.
+-- Only a pseudonymous fingerprint is shown to the buyer. Raw HWID is not transmitted.
+local function getDeviceCode()
+    local getter=(type(gethwid)=="function" and gethwid) or
+        (type(get_hwid)=="function" and get_hwid)
+    if not getter then
+        return nil,"POTASSIUM CHUA CO gethwid(). KHONG THE KHOA 1 KEY/1 MAY."
+    end
+    local ok,hwid=pcall(getter)
+    if not ok or type(hwid)~="string" or #hwid<8 then
+        return nil,"KHONG LAY DUOC MA MAY ON DINH TU POTASSIUM."
+    end
+    local one=fnv32("DKHANG-APL97-HWID-A:"..hwid)
+    local two=fnv32("DKHANG-APL97-HWID-B:"..hwid)
+    return string.format("DEV-%08X-%08X",one,two)
+end
+local function checkRegisteredDevice(keyIndex,device)
+    -- Only the repo owner can change the allowlist; no GitHub credential is
+    -- embedded in the customer loader, so first-use approval is MANUAL.
+    local ok,raw=pcall(function()
+        return game:HttpGet(DEVICE_BINDINGS_URL.."?v="..tostring(os.time()))
+    end)
+    if not ok or type(raw)~="string" then
+        return false,"KHONG DOC DUOC DANH SACH MAY TREN GITHUB."
+    end
+    local parsed,db=pcall(function() return HttpService:JSONDecode(raw) end)
+    if not parsed or type(db)~="table" or db.schema~=1 or type(db.bindings)~="table" then
+        return false,"DANH SACH MAY KHONG HOP LE."
+    end
+    local linked=db.bindings[tostring(keyIndex)]
+    if linked=="UNBOUND" or linked==nil then
+        return false,"KEY "..keyIndex.." CHUA GAN MAY. GUI NGUOI BAN MA "..device
+    end
+    if linked~=device then
+        return false,"KEY "..keyIndex.." DA GAN VOI MAY KHAC. MA MAY CUA BAN: "..device
+    end
+    return true,nil
 end
 local function decode64(s)
     local chars="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
@@ -116,7 +157,7 @@ local function lbl(content,y,h,size,color)
     return obj
 end
 lbl("DKHANG | APL V16.4.97 KEY",20,31,18,Color3.fromRGB(255,212,91))
-lbl("GITHUB ONLY • KHONG CAN CLOUDFLARE",63,22,12,Color3.fromRGB(190,185,207))
+lbl("1 KEY / 1 MAY • GITHUB • CAN DANG KY MA MAY",63,22,12,Color3.fromRGB(190,185,207))
 local entry=Instance.new("TextBox");entry.Size=UDim2.new(1,-42,0,44);entry.Position=UDim2.fromOffset(21,96)
 entry.ClearTextOnFocus=false;entry.Text="";entry.PlaceholderText="DK-XXXXX-XXXXX-XXXXX-XXXXX"
 entry.BackgroundColor3=Color3.fromRGB(44,40,62);entry.BorderSizePixel=0
@@ -132,7 +173,7 @@ activate.Text="KICH HOAT & CHAY";activate.TextColor3=Color3.new(1,1,1);activate.
 activate.Font=Enum.Font.GothamBold;activate.BackgroundColor3=Color3.fromRGB(45,170,110)
 activate.BorderSizePixel=0;activate.Parent=panel
 local ac=Instance.new("UICorner");ac.CornerRadius=UDim.new(0,6);ac.Parent=activate
-local notice=lbl("3 key GitHub; khong khoa thiet bi / khong thu hoi tu xa.",220,68,12,Color3.fromRGB(190,177,197))
+local notice=lbl("Nhap key de xem ma DEV, gui nguoi ban dang ky 1 may.",220,68,12,Color3.fromRGB(190,177,197))
 local x=Instance.new("TextButton");x.Size=UDim2.fromOffset(28,28);x.Position=UDim2.new(1,-40,0,12)
 x.BackgroundColor3=Color3.fromRGB(109,61,80);x.Text="X";x.TextSize=14;x.Font=Enum.Font.GothamBold
 x.TextColor3=Color3.new(1,1,1);x.Parent=panel
@@ -141,13 +182,18 @@ x.Activated:Connect(function()gui:Destroy()end)
 local busy=false
 local function start()
     if busy then return end
-    local good,seeds,key=checkKey(entry.Text)
+    local good,seeds,key,keyIndex=checkKey(entry.Text)
     if not good then notice.Text="KEY KHONG HOP LE";notice.TextColor3=Color3.fromRGB(250,130,130);return end
     busy=true;activate.Text="DANG TAI SCRIPT..."
     notice.Text="Key hop le, dang lay source da ma hoa tu GitHub..."
     notice.TextColor3=Color3.fromRGB(150,232,170)
     task.spawn(function()
         local ok,err=pcall(function()
+            local device,deviceErr=getDeviceCode()
+            if not device then error(deviceErr) end
+            print("[DKHANG APL] Key",keyIndex,"Ma may (khong phai HWID goc):",device)
+            local permitted,denied=checkRegisteredDevice(keyIndex,device)
+            if not permitted then error(denied) end
             local encrypted=game:HttpGet(PAYLOAD_URL)
             if type(encrypted)~="string" or #encrypted<100000 then error("Cannot download payload from GitHub") end
             local packed=decode64(encrypted)
@@ -162,7 +208,7 @@ local function start()
         end)
         if ok then
             if gui.Parent then gui:Destroy() end
-            print("[DKHANG APL] Key valid; V16.4.97 started. No Cloudflare.")
+            print("[DKHANG APL] Key va ma may khop; V16.4.97 started. No Cloudflare.")
         else
             if gui.Parent then
                 notice.Text="LOI: "..tostring(err):sub(1,150)
