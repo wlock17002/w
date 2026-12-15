@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "project": "DKHANG APL V16.4.97",
+  "mode": "manual-prebind-no-server",
+  "bindings": {
+    "1": "UNBOUND",
+    "2": "UNBOUND",
+    "3": "UNBOUND"
+  },
+  "instruction": "Buyer sends DEV fingerprint shown by loader; seller edits only that key number to DEV-XXXXXXXX-XXXXXXXX. Never put raw HWID in this file."
+}
