@@ -1,11 +1,11 @@
--- DKHANG Anime Pixel V18.6 / KEY CLIENT
+-- DKHANG Anime Pixel V16.4.97 / KEY CLIENT
 -- Khach chi can chay file nay va nhap key. Source game giu tren may chu seller.
 -- 1 key/1 device: server binds the FIRST device that uses the key.
 -- Update API_URL before distributing to customers.
 
 local API_URL = 'https://REPLACE-WITH-YOUR-WORKER.workers.dev'
-local KEY_FILE = 'DKHANG_AP_V18_6_KEY.txt'
-local RUN_FLAG = '__DKHANG_AP_LICENSE_WINDOW_V18_6'
+local KEY_FILE = 'DKHANG_APL_V16_4_97_KEY.txt'
+local RUN_FLAG = '__DKHANG_APL_LICENSE_WINDOW_V16_4_97'
 
 local ENV = _G
 if type(getgenv) == 'function' then
@@ -51,11 +51,11 @@ local function getRequest()
     return nil
 end
 
-local existing = playerGui:FindFirstChild('DKHANG_AP_V18_6_LICENSE')
+local existing = playerGui:FindFirstChild('DKHANG_APL_V16_4_97_LICENSE')
 if existing then existing:Destroy() end
 
 local gui = Instance.new('ScreenGui')
-gui.Name = 'DKHANG_AP_V18_6_LICENSE'
+gui.Name = 'DKHANG_APL_V16_4_97_LICENSE'
 gui.ResetOnSpawn = false
 gui.IgnoreGuiInset = true
 gui.DisplayOrder = 1000000
@@ -81,7 +81,7 @@ stroke.Parent = panel
 
 local title = Instance.new('TextLabel')
 title.Name = 'Title'
-title.Text = 'DKHANG | KEY KICH HOAT'
+title.Text = 'DKHANG | APL V16.4.97 KEY'
 title.Font = Enum.Font.GothamBold
 title.TextSize = 20
 title.TextColor3 = Color3.fromRGB(238, 210, 90)
