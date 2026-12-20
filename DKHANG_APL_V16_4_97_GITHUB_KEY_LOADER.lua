@@ -1,4 +1,4 @@
--- DKHANG Anime Pixel V16.4.97 | GITHUB-ONLY LICENSE | 3 keys | NO CLOUDFLARE
+-- DKHANG Anime Pixel V112.24 | GITHUB LICENSE + UPDATED SOURCE | 3 keys
 -- Manual one-device registration via public GitHub device-code allowlist.
 -- Client-side enforcement is best effort, NOT tamper-proof. Never send/store raw HWID.
 -- Payload is encrypted on GitHub, but valid customers can extract running client code.
@@ -11,6 +11,9 @@ local NAME="DKHANG_APL_V16497_GITHUB_KEY"
 local prior=pg:FindFirstChild(NAME)
 if prior then prior:Destroy() end
 local PAYLOAD_URL="https://raw.githubusercontent.com/wlock17002/w/main/DKHANG_APL_V16_4_97_ENCRYPTED_PAYLOAD.txt"
+-- The previous encrypted payload is still checked using the original key-derived seeds.
+-- The new V112.24 source is a public repo file (not encrypted).
+local LATEST_SOURCE_URL="https://raw.githubusercontent.com/wlock17002/w/main/DKHANG_APL_V112_24_SOURCE.lua"
 local KEY_FILE="DKHANG_APL_V16_4_97_GITHUB_KEY.txt"
 local DEVICE_BINDINGS_URL="https://raw.githubusercontent.com/wlock17002/w/main/DKHANG_APL_V16_4_97_DEVICE_BINDINGS.json"
 local bit=bit32
@@ -156,7 +159,7 @@ local function lbl(content,y,h,size,color)
     obj.TextSize=size;obj.TextWrapped=true;obj.Parent=panel
     return obj
 end
-lbl("DKHANG | APL V16.4.97 KEY",20,31,18,Color3.fromRGB(255,212,91))
+lbl("DKHANG | APL V112.24 KEY",20,31,18,Color3.fromRGB(255,212,91))
 lbl("1 KEY / 1 MAY • GITHUB • CAN DANG KY MA MAY",63,22,12,Color3.fromRGB(190,185,207))
 local entry=Instance.new("TextBox");entry.Size=UDim2.new(1,-42,0,44);entry.Position=UDim2.fromOffset(21,96)
 entry.ClearTextOnFocus=false;entry.Text="";entry.PlaceholderText="DK-XXXXX-XXXXX-XXXXX-XXXXX"
@@ -185,7 +188,7 @@ local function start()
     local good,seeds,key,keyIndex=checkKey(entry.Text)
     if not good then notice.Text="KEY KHONG HOP LE";notice.TextColor3=Color3.fromRGB(250,130,130);return end
     busy=true;activate.Text="DANG TAI SCRIPT..."
-    notice.Text="Key hop le, dang lay source da ma hoa tu GitHub..."
+    notice.Text="Key hop le, dang xac thuc va tai source moi tu GitHub..."
     notice.TextColor3=Color3.fromRGB(150,232,170)
     task.spawn(function()
         local ok,err=pcall(function()
@@ -197,10 +200,19 @@ local function start()
             local encrypted=game:HttpGet(PAYLOAD_URL)
             if type(encrypted)~="string" or #encrypted<100000 then error("Cannot download payload from GitHub") end
             local packed=decode64(encrypted)
-            local source=unlzw(xorCipher(packed,seeds))
-            -- Branding-only adjustment; keep the original APL code and all features unchanged.
-            source=source:gsub('SCRIPT BY WEN_WENRBL','dkhangggggggggggggggg')
-            if #source<1000000 or not source:find("APL V16.4.97",1,true) or not source:find("installLocalPlayerPreviewV70()",1,true) then error("Invalid source payload") end
+            -- Check the original encrypted payload: a wrong key must not unlock the update.
+            local legacySource=unlzw(xorCipher(packed,seeds))
+            if #legacySource<1000000 or not legacySource:find("APL V16.4.97",1,true) or not legacySource:find("installLocalPlayerPreviewV70()",1,true) then
+                error("Invalid licensed payload")
+            end
+            -- Latest update is public plaintext; the existing key/device authorization remains.
+            local source=game:HttpGet(LATEST_SOURCE_URL.."?v=11224")
+            if type(source)~="string" or #source<1300000 or
+                not source:find("-- APL V112.24 |",1,true) or
+                not source:find("SCRIPT BY DKHANG",1,true) or
+                not source:find("installLocalPlayerPreviewV70()",1,true) then
+                error("Invalid or outdated V112.24 source")
+            end
             local fn,compileErr=loadstring(source)
             if type(fn)~="function" then error(tostring(compileErr or "Cannot compile APL source")) end
             if type(writefile)=="function" then pcall(function()writefile(KEY_FILE,key)end)end
@@ -208,7 +220,7 @@ local function start()
         end)
         if ok then
             if gui.Parent then gui:Destroy() end
-            print("[DKHANG APL] Key va ma may khop; V16.4.97 started. No Cloudflare.")
+            print("[DKHANG APL] Key va ma may khop; V112.24 started. No Cloudflare.")
         else
             if gui.Parent then
                 notice.Text="LOI: "..tostring(err):sub(1,150)
