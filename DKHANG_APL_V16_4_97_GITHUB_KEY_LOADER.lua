@@ -1,4 +1,4 @@
--- DKHANG Anime Pixel V112.24 | GITHUB LICENSE + UPDATED SOURCE | 4 keys | R3
+-- DKHANG Anime Pixel V112.31 | GITHUB LICENSE + UPDATED SOURCE | 4 keys | R4
 -- Manual one-device registration via public GitHub device-code allowlist.
 -- Client-side enforcement is best effort, NOT tamper-proof. Never send/store raw HWID.
 -- Payload is encrypted on GitHub, but valid customers can extract running client code.
@@ -12,8 +12,8 @@ local prior=pg:FindFirstChild(NAME)
 if prior then prior:Destroy() end
 local PAYLOAD_URL="https://raw.githubusercontent.com/wlock17002/w/main/DKHANG_APL_V16_4_97_ENCRYPTED_PAYLOAD.txt"
 -- The previous encrypted payload is still checked using the original key-derived seeds.
--- The new V112.24 source is a public repo file (not encrypted).
-local LATEST_SOURCE_URL="https://raw.githubusercontent.com/wlock17002/w/main/DKHANG_APL_V112_24_SOURCE.lua"
+-- The current V112.31 source is a public repo file (not encrypted).
+local LATEST_SOURCE_URL="https://raw.githubusercontent.com/wlock17002/w/main/DKHANG_APL_V112_31_SOURCE.lua"
 local KEY_FILE="DKHANG_APL_V16_4_97_GITHUB_KEY.txt"
 local DEVICE_BINDINGS_URL="https://raw.githubusercontent.com/wlock17002/w/main/DKHANG_APL_V16_4_97_DEVICE_BINDINGS.json"
 local bit=bit32
@@ -168,7 +168,7 @@ local function lbl(content,y,h,size,color)
     obj.TextSize=size;obj.TextWrapped=true;obj.Parent=panel
     return obj
 end
-lbl("DKHANG | APL V112.24 KEY R3",20,31,18,Color3.fromRGB(255,212,91))
+lbl("DKHANG | APL V112.31 KEY R4",20,31,18,Color3.fromRGB(255,212,91))
 lbl("1 KEY / 1 MAY • GITHUB • CAN DANG KY MA MAY",63,22,12,Color3.fromRGB(190,185,207))
 local entry=Instance.new("TextBox");entry.Size=UDim2.new(1,-42,0,44);entry.Position=UDim2.fromOffset(21,96)
 entry.ClearTextOnFocus=false;entry.Text="";entry.PlaceholderText="DK-XXXXX-XXXXX-XXXXX-XXXXX"
@@ -195,7 +195,7 @@ local busy=false
 local function start()
     if busy then return end
     local good,seeds,key,keyIndex=checkKey(entry.Text)
-    if not good then notice.Text="KEY KHONG HOP LE (LOADER R3)";notice.TextColor3=Color3.fromRGB(250,130,130);return end
+    if not good then notice.Text="KEY KHONG HOP LE (LOADER R4)";notice.TextColor3=Color3.fromRGB(250,130,130);return end
     busy=true;activate.Text="DANG TAI SCRIPT..."
     notice.Text="Key hop le, dang xac thuc va tai source moi tu GitHub..."
     notice.TextColor3=Color3.fromRGB(150,232,170)
@@ -218,12 +218,12 @@ local function start()
                 end
             end
             -- Latest update is public plaintext; the existing key/device authorization remains.
-            local source=game:HttpGet(LATEST_SOURCE_URL.."?v=11224")
+            local source=game:HttpGet(LATEST_SOURCE_URL.."?v=11231")
             if type(source)~="string" or #source<1300000 or
-                not source:find("-- APL V112.24 |",1,true) or
+                not source:find("-- APL V16.4.112.31 |",1,true) or
                 not source:find("SCRIPT BY DKHANG",1,true) or
                 not source:find("installLocalPlayerPreviewV70()",1,true) then
-                error("Invalid or outdated V112.24 source")
+                error("Invalid or outdated V112.31 source")
             end
             local fn,compileErr=loadstring(source)
             if type(fn)~="function" then error(tostring(compileErr or "Cannot compile APL source")) end
@@ -232,7 +232,7 @@ local function start()
         end)
         if ok then
             if gui.Parent then gui:Destroy() end
-            print("[DKHANG APL] Key va ma may khop; V112.24 started. No Cloudflare.")
+            print("[DKHANG APL] Key va ma may khop; V112.31 started. No Cloudflare.")
         else
             if gui.Parent then
                 notice.Text="LOI: "..tostring(err):sub(1,150)
