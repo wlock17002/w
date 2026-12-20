@@ -1,4 +1,4 @@
--- DKHANG Anime Pixel V112.24 | GITHUB LICENSE + UPDATED SOURCE | 3 keys
+-- DKHANG Anime Pixel V112.24 | GITHUB LICENSE + UPDATED SOURCE | 4 keys
 -- Manual one-device registration via public GitHub device-code allowlist.
 -- Client-side enforcement is best effort, NOT tamper-proof. Never send/store raw HWID.
 -- Payload is encrypted on GitHub, but valid customers can extract running client code.
@@ -31,7 +31,9 @@ end
 local keys={
     {check={1955597056,1161872113},wrap={3359669274,1147726581,2317794830,895238143}},
     {check={3248565887,48418274},wrap={2637701153,1665590134,3180775213,511459244}},
-    {check={3985201019,968503742},wrap={950011277,405271826,1383839985,818390264}}
+    {check={3985201019,968503742},wrap={950011277,405271826,1383839985,818390264}},
+    -- Key #4: new V112.24 license; no legacy V97 encrypted-source key.
+    {check={3686270397,2456723876},wrap={0,0,0,0}}
 }
 local function checkKey(key)
     key=tostring(key or ""):upper():gsub("%s+","")
@@ -197,13 +199,16 @@ local function start()
             print("[DKHANG APL] Key",keyIndex,"Ma may (khong phai HWID goc):",device)
             local permitted,denied=checkRegisteredDevice(keyIndex,device)
             if not permitted then error(denied) end
-            local encrypted=game:HttpGet(PAYLOAD_URL)
-            if type(encrypted)~="string" or #encrypted<100000 then error("Cannot download payload from GitHub") end
-            local packed=decode64(encrypted)
-            -- Check the original encrypted payload: a wrong key must not unlock the update.
-            local legacySource=unlzw(xorCipher(packed,seeds))
-            if #legacySource<1000000 or not legacySource:find("APL V16.4.97",1,true) or not legacySource:find("installLocalPlayerPreviewV70()",1,true) then
-                error("Invalid licensed payload")
+            -- Original three keys still validate against their legacy encrypted payload.
+            -- The new key #4 is issued for public V112.24 source only.
+            if keyIndex<=3 then
+                local encrypted=game:HttpGet(PAYLOAD_URL)
+                if type(encrypted)~="string" or #encrypted<100000 then error("Cannot download payload from GitHub") end
+                local packed=decode64(encrypted)
+                local legacySource=unlzw(xorCipher(packed,seeds))
+                if #legacySource<1000000 or not legacySource:find("APL V16.4.97",1,true) or not legacySource:find("installLocalPlayerPreviewV70()",1,true) then
+                    error("Invalid licensed payload")
+                end
             end
             -- Latest update is public plaintext; the existing key/device authorization remains.
             local source=game:HttpGet(LATEST_SOURCE_URL.."?v=11224")
