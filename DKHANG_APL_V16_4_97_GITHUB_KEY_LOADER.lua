@@ -1,4 +1,4 @@
--- DKHANG Anime Pixel V112.24 | GITHUB LICENSE + UPDATED SOURCE | 4 keys
+-- DKHANG Anime Pixel V112.24 | GITHUB LICENSE + UPDATED SOURCE | 4 keys | R2
 -- Manual one-device registration via public GitHub device-code allowlist.
 -- Client-side enforcement is best effort, NOT tamper-proof. Never send/store raw HWID.
 -- Payload is encrypted on GitHub, but valid customers can extract running client code.
@@ -161,7 +161,7 @@ local function lbl(content,y,h,size,color)
     obj.TextSize=size;obj.TextWrapped=true;obj.Parent=panel
     return obj
 end
-lbl("DKHANG | APL V112.24 KEY",20,31,18,Color3.fromRGB(255,212,91))
+lbl("DKHANG | APL V112.24 KEY R2",20,31,18,Color3.fromRGB(255,212,91))
 lbl("1 KEY / 1 MAY • GITHUB • CAN DANG KY MA MAY",63,22,12,Color3.fromRGB(190,185,207))
 local entry=Instance.new("TextBox");entry.Size=UDim2.new(1,-42,0,44);entry.Position=UDim2.fromOffset(21,96)
 entry.ClearTextOnFocus=false;entry.Text="";entry.PlaceholderText="DK-XXXXX-XXXXX-XXXXX-XXXXX"
@@ -188,7 +188,7 @@ local busy=false
 local function start()
     if busy then return end
     local good,seeds,key,keyIndex=checkKey(entry.Text)
-    if not good then notice.Text="KEY KHONG HOP LE";notice.TextColor3=Color3.fromRGB(250,130,130);return end
+    if not good then notice.Text="KEY KHONG HOP LE (LOADER R2)";notice.TextColor3=Color3.fromRGB(250,130,130);return end
     busy=true;activate.Text="DANG TAI SCRIPT..."
     notice.Text="Key hop le, dang xac thuc va tai source moi tu GitHub..."
     notice.TextColor3=Color3.fromRGB(150,232,170)
