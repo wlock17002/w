@@ -1,4 +1,4 @@
--- DKHANG Anime Pixel V112.31 | GITHUB LICENSE + UPDATED SOURCE | 4 keys | R4
+-- DKHANG Anime Pixel V112.31 | GITHUB LICENSE + UPDATED SOURCE | 6 keys | R5
 -- Manual one-device registration via public GitHub device-code allowlist.
 -- Client-side enforcement is best effort, NOT tamper-proof. Never send/store raw HWID.
 -- Payload is encrypted on GitHub, but valid customers can extract running client code.
@@ -33,7 +33,10 @@ local keys={
     {check={3248565887,48418274},wrap={2637701153,1665590134,3180775213,511459244}},
     {check={3985201019,968503742},wrap={950011277,405271826,1383839985,818390264}},
     -- Key #4: new V112.24 license; no legacy V97 encrypted-source key.
-    {check={3686270397,2456723876},wrap={0,0,0,0}}
+    {check={3686270397,2456723876},wrap={0,0,0,0}},
+    -- New V112.31 keys #5 and #6. Public source only, no legacy decryption keys.
+    {check={2222850888,1149798361},wrap={0,0,0,0}},
+    {check={2109890405,1687393216},wrap={0,0,0,0}}
 }
 local function checkKey(key)
     key=tostring(key or ""):upper():gsub("%s+","")
@@ -168,7 +171,7 @@ local function lbl(content,y,h,size,color)
     obj.TextSize=size;obj.TextWrapped=true;obj.Parent=panel
     return obj
 end
-lbl("DKHANG | APL V112.31 KEY R4",20,31,18,Color3.fromRGB(255,212,91))
+lbl("DKHANG | APL V112.31 KEY R5",20,31,18,Color3.fromRGB(255,212,91))
 lbl("1 KEY / 1 MAY • GITHUB • CAN DANG KY MA MAY",63,22,12,Color3.fromRGB(190,185,207))
 local entry=Instance.new("TextBox");entry.Size=UDim2.new(1,-42,0,44);entry.Position=UDim2.fromOffset(21,96)
 entry.ClearTextOnFocus=false;entry.Text="";entry.PlaceholderText="DK-XXXXX-XXXXX-XXXXX-XXXXX"
@@ -195,7 +198,7 @@ local busy=false
 local function start()
     if busy then return end
     local good,seeds,key,keyIndex=checkKey(entry.Text)
-    if not good then notice.Text="KEY KHONG HOP LE (LOADER R4)";notice.TextColor3=Color3.fromRGB(250,130,130);return end
+    if not good then notice.Text="KEY KHONG HOP LE (LOADER R5)";notice.TextColor3=Color3.fromRGB(250,130,130);return end
     busy=true;activate.Text="DANG TAI SCRIPT..."
     notice.Text="Key hop le, dang xac thuc va tai source moi tu GitHub..."
     notice.TextColor3=Color3.fromRGB(150,232,170)
