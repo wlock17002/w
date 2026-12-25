@@ -1,4 +1,4 @@
--- DKHANG Anime Pixel V112.31 | GITHUB LICENSE + UPDATED SOURCE | 7 keys | R6
+-- DKHANG Anime Pixel V112.31 | GITHUB LICENSE + UPDATED SOURCE | 8 keys | R6
 -- Manual one-device registration via public GitHub device-code allowlist.
 -- Client-side enforcement is best effort, NOT tamper-proof. Never send/store raw HWID.
 -- Payload is encrypted on GitHub, but valid customers can extract running client code.
@@ -37,7 +37,8 @@ local keys={
     -- New V112.31 keys #5 and #6. Public source only, no legacy decryption keys.
     {check={2124302948,3327782245},wrap={0,0,0,0}},
     {check={2109890405,1687393216},wrap={0,0,0,0}},
-    {check={2369097264,608095085},wrap={0,0,0,0}}
+    {check={2369097264,608095085},wrap={0,0,0,0}},
+    {check={1980813175,3252210522},wrap={0,0,0,0}}
 }
 local function checkKey(key)
     key=tostring(key or ""):upper():gsub("%s+","")
