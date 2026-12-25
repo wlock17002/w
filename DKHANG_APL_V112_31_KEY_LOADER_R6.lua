@@ -35,7 +35,7 @@ local keys={
     -- Key #4: new V112.24 license; no legacy V97 encrypted-source key.
     {check={3686270397,2456723876},wrap={0,0,0,0}},
     -- New V112.31 keys #5 and #6. Public source only, no legacy decryption keys.
-    {check={2222850888,1149798361},wrap={0,0,0,0}},
+    {check={2124302948,3327782245},wrap={0,0,0,0}},
     {check={2109890405,1687393216},wrap={0,0,0,0}},
     {check={2369097264,608095085},wrap={0,0,0,0}}
 }
@@ -73,6 +73,10 @@ local function checkRegisteredDevice(keyIndex,device)
     -- Key #4 has been manually approved for this single pseudonymous device.
     -- This pinned binding avoids a stale Raw GitHub CDN copy of the allowlist.
     -- Other keys still follow the live GitHub allowlist.
+    if keyIndex==5 then
+        if device=="DEV-90281CAD-5921B21A" then return true,nil end
+        return false,"KEY 5 DA GAN VOI MAY KHAC. MA MAY CUA BAN: "..device
+    end
     if keyIndex==7 then
         if device=="DEV-90281CAD-5921B21A" then return true,nil end
         return false,"KEY 7 DA GAN VOI MAY KHAC. MA MAY CUA BAN: "..device
