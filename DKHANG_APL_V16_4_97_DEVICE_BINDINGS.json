@@ -9,7 +9,8 @@
     "4": "DEV-90281CAD-5921B21A",
     "5": "DEV-90281CAD-5921B21A",
     "6": "UNBOUND",
-    "7": "DEV-90281CAD-5921B21A"
+    "7": "DEV-90281CAD-5921B21A",
+    "8": "DEV-90281CAD-5921B21A"
   },
   "instruction": "Buyer sends DEV fingerprint shown by loader; seller edits only that key number to DEV-XXXXXXXX-XXXXXXXX. Never put raw HWID in this file."
 }
