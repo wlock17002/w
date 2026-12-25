@@ -58,17 +58,44 @@ end
 -- Only a pseudonymous fingerprint is shown to the buyer. Raw HWID is not transmitted.
 local function getDeviceCode()
     local getter=(type(gethwid)=="function" and gethwid) or
-        (type(get_hwid)=="function" and get_hwid)
+        (type(get_hwid)=="function" and get_hwid) or
+        (type(get_hwid_v2)=="function" and get_hwid_v2)
     if not getter then
-        return nil,"POTASSIUM CHUA CO gethwid(). KHONG THE KHOA 1 KEY/1 MAY."
+        return nil,"DELTA KHONG CUNG CAP gethwid()/get_hwid(). CAN MA MAY ON DINH DE GIU 1 KEY/1 MAY."
     end
     local ok,hwid=pcall(getter)
     if not ok or type(hwid)~="string" or #hwid<8 then
-        return nil,"KHONG LAY DUOC MA MAY ON DINH TU POTASSIUM."
+        return nil,"KHONG LAY DUOC MA MAY ON DINH TU EXECUTOR."
     end
     local one=fnv32("DKHANG-APL97-HWID-A:"..hwid)
     local two=fnv32("DKHANG-APL97-HWID-B:"..hwid)
     return string.format("DEV-%08X-%08X",one,two)
+end
+-- Delta-compatible HTTP transport with retries and detailed diagnostics.
+local function fetchGitHub(url)
+    local failures={}
+    for attempt=1,3 do
+        local target=url..(url:find("?",1,true) and "&" or "?").."dk_retry="..tostring(os.time()).."_"..attempt
+        local methods={
+            {"request",function()
+                local req=request or http_request or (syn and syn.request)
+                assert(type(req)=="function","request API unavailable")
+                local res=req({Url=target,Method="GET"})
+                assert(type(res)=="table","invalid HTTP response")
+                local status=tonumber(res.StatusCode or res.Status or res.status_code)
+                assert(status==200,"HTTP "..tostring(status))
+                return res.Body or res.body
+            end},
+            {"HttpGet",function()return game:HttpGet(target)end}
+        }
+        for _,method in ipairs(methods) do
+            local ok,body=pcall(method[2])
+            if ok and type(body)=="string" and #body>0 then return body end
+            failures[#failures+1]=method[1]..": "..tostring(body)
+        end
+        task.wait(attempt)
+    end
+    error("GITHUB HTTP FAILED: "..table.concat(failures," | "),2)
 end
 local function checkRegisteredDevice(keyIndex,device)
     -- Key #4 has been manually approved for this single pseudonymous device.
@@ -89,10 +116,10 @@ local function checkRegisteredDevice(keyIndex,device)
     -- Only the repo owner can change the allowlist; no GitHub credential is
     -- embedded in the customer loader, so first-use approval is MANUAL.
     local ok,raw=pcall(function()
-        return game:HttpGet(DEVICE_BINDINGS_URL.."?v="..tostring(os.time()))
+        return fetchGitHub(DEVICE_BINDINGS_URL)
     end)
     if not ok or type(raw)~="string" then
-        return false,"KHONG DOC DUOC DANH SACH MAY TREN GITHUB."
+        return false,"KHONG DOC DUOC DANH SACH MAY TREN GITHUB: "..tostring(raw):sub(1,220)
     end
     local parsed,db=pcall(function() return HttpService:JSONDecode(raw) end)
     if not parsed or type(db)~="table" or db.schema~=1 or type(db.bindings)~="table" then
@@ -222,7 +249,7 @@ local function start()
             -- Original three keys still validate against their legacy encrypted payload.
             -- The new key #4 is issued for public V112.24 source only.
             if keyIndex<=3 then
-                local encrypted=game:HttpGet(PAYLOAD_URL)
+                local encrypted=fetchGitHub(PAYLOAD_URL)
                 if type(encrypted)~="string" or #encrypted<100000 then error("Cannot download payload from GitHub") end
                 local packed=decode64(encrypted)
                 local legacySource=unlzw(xorCipher(packed,seeds))
@@ -231,7 +258,7 @@ local function start()
                 end
             end
             -- Latest update is public plaintext; the existing key/device authorization remains.
-            local source=game:HttpGet(LATEST_SOURCE_URL.."?v=11231")
+            local source=fetchGitHub(LATEST_SOURCE_URL.."?v=11231")
             if type(source)~="string" or #source<1300000 or
                 not source:find("-- APL V16.4.112.31 |",1,true) or
                 not source:find("SCRIPT BY DKHANG",1,true) or
