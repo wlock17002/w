@@ -102,7 +102,7 @@ local function checkRegisteredDevice(keyIndex,device)
     -- This pinned binding avoids a stale Raw GitHub CDN copy of the allowlist.
     -- Other keys still follow the live GitHub allowlist.
     if keyIndex==5 then
-        if device=="DEV-90281CAD-5921B21A" then return true,nil end
+        if device=="DEV-0F1E58C6-BEF72BC9" then return true,nil end
         return false,"KEY 5 DA GAN VOI MAY KHAC. MA MAY CUA BAN: "..device
     end
     if keyIndex==7 then
